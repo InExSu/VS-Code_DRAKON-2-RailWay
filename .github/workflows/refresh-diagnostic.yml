@@ -1,0 +1,44 @@
+name: Diagnostic external DSL refresh comparison
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: d0534cf9481a282b8050bdeb361c6ad7038293aa
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install locked test tooling
+        working-directory: candidate
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Instrument both exact source checkouts (logging only)
+        run: node candidate/scripts/diagnose-refresh.cjs baseline candidate
+      - name: Compare same refresh procedure on VS Code 1.151.1
+        working-directory: candidate
+        env:
+          VSCODE_VERSION: 1.151.1
+        run: |
+          set +e
+          echo BASELINE d0534cf9481a282b8050bdeb361c6ad7038293aa
+          RAILWAY_DIAGNOSTIC_ROOT="$GITHUB_WORKSPACE/baseline" xvfb-run -a npm run test:desktop
+          baseline=$?
+          echo "BASELINE_EXIT=$baseline"
+          echo CANDIDATE
+          RAILWAY_DIAGNOSTIC_ROOT="$GITHUB_WORKSPACE/candidate" xvfb-run -a npm run test:desktop
+          candidate=$?
+          echo "CANDIDATE_EXIT=$candidate"
+          if [ "$baseline" -ne 0 ] || [ "$candidate" -ne 0 ]; then exit 1; fi
