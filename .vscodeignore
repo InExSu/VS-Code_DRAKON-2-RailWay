@@ -9,3 +9,6 @@ package-lock.json
 *.vsix
 assets/red-dragon-railway-buran-right.png
 assets/railway-single-0.1.2.png
+
+assets/railway-optimize-before.png
+assets/railway-optimize-after.png

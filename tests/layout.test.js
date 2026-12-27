@@ -49,3 +49,31 @@ test('first three row-end rails alternate right, left, right on four-row snake',
  }
  assert.equal(gutters[0],gutters[2],'right-hand boundary is aligned exactly');
 });
+
+test('real native fulfillment improves 2→0 without changing source, ports or obstacle counts',()=>{
+ const {optimize,measure}=require('../media/layout');
+ const g=graph('fulfillment'),original=JSON.stringify(g),baseline=layout(g,970,false),r=optimize(g,970,false);
+ assert.equal(r.reason,'improved');assert.equal(r.before.crossings,2);assert.equal(r.after.crossings,0);
+ assert.deepEqual(r.before,measure(g,baseline,false));assert.deepEqual(r.after,measure(g,r.geometry,false));
+ assert.ok(r.after.overlap<=r.before.overlap&&r.after.stations<=r.before.stations&&r.after.labels<=r.before.labels);
+ assert.deepEqual(r,optimize(g,970,false));assert.deepEqual(layout(g,970,false),baseline);assert.equal(JSON.stringify(g),original);
+ const native=parse(fs.readFileSync(path.join(__dirname,'fixtures','fulfillment.drakon'),'utf8'),'.drakon');
+ native.entry=g.entry;assert.equal(optimize(native,970,false).after.crossings,0);
+ for(const [i,e] of g.edges.entries()){const a=r.geometry.positions.get(e.from),b=r.geometry.positions.get(e.to);assert.equal(a.rank,baseline.positions.get(e.from).rank);assert.equal(b.rank,baseline.positions.get(e.to).rank);assert.ok(route(a,b,i,r.geometry,false).d);}
+});
+test('snake optimizer recomputes at each width and never worsens overlaps, cards or labels',()=>{
+ const {optimize}=require('../media/layout');
+ for(const name of ['fulfillment','payment','silhouette','long-route'])for(const width of [220,480,970]){
+  const g=graph(name),before=JSON.stringify(g),base=layout(g,width,true),r=optimize(g,width,true);
+  assert.equal(r.geometry.columns,base.columns);assert.equal(r.geometry.bands,base.bands);
+  assert.ok(r.after.crossings<=r.before.crossings&&r.after.overlap<=r.before.overlap&&r.after.stations<=r.before.stations&&r.after.labels<=r.before.labels);
+  if(r.reason==='improved')assert.ok(r.after.crossings<r.before.crossings);else assert.deepEqual(r.geometry,base);
+  assert.equal(JSON.stringify(g),before);
+ }
+});
+test('parallel guards are not a crossing reduction disguised as coincident rails; bounded skip',()=>{
+ const {optimize}=require('../media/layout'),g=parse('# Choice\n  ? Ready?\n    да:\n    нет:\n  Continue\n','.dsl'),before=JSON.stringify(g);
+ const r=optimize(g,970,false);assert.ok(r.before.overlap>0);assert.deepEqual(r.geometry,layout(g,970,false));assert.equal(r.reason,'unchanged');assert.equal(JSON.stringify(g),before);
+ const big={nodes:Array.from({length:101},(_,i)=>({id:String(i)})),entry:['0'],edges:[]};
+ assert.equal(optimize(big,970,false).reason,'limit');
+});

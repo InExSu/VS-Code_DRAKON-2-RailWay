@@ -1,8 +1,8 @@
 'use strict';
 const host=acquireVsCodeApi(),svg=document.querySelector('#svg'),world=document.querySelector('#world');
 const by=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';
-let rev=-1,graph,scale=1,x=0,y=0,extent={w:1,h:1},drag=null,hierarchy=null,trail=[],wrapped=false,autoView='fit',selected=null,lastWidth=0,resizeFrame=0;
-const {layout,route,W,H}=window.RailwayLayout;
+let rev=-1,graph,scale=1,x=0,y=0,extent={w:1,h:1},drag=null,hierarchy=null,trail=[],wrapped=false,optimized=false,autoView='fit',selected=null,lastWidth=0,resizeFrame=0;
+const {layout,route,optimize,W,H}=window.RailwayLayout;
 function element(tag,attrs={},label){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(label!==undefined)e.textContent=label;return e;}
 function update(){world.setAttribute('transform','translate('+x+' '+y+') scale('+scale+')');by('zoom').textContent=Math.round(scale*100)+'%';}
 function fit(){autoView='fit';const r=svg.getBoundingClientRect();scale=Math.max(.08,Math.min(1,Math.min((r.width-30)/extent.w,(r.height-30)/extent.h)));x=(r.width-extent.w*scale)/2;y=(r.height-extent.h*scale)/2;update();}
@@ -12,7 +12,14 @@ function select(e,title,lines){selected={kind:e.dataset.kind,id:e.dataset.id};wo
 function bind(e,action){e.setAttribute('tabindex','0');e.setAttribute('role','button');e.addEventListener('click',ev=>{ev.stopPropagation();action()});e.addEventListener('keydown',ev=>{if(['Enter',' '].includes(ev.key)){ev.preventDefault();action()}});}
 function render(g,preserve=false){
  const previous=preserve?selected:null;selected=null;graph=g;world.replaceChildren();by('title').textContent=(trail.length?trail.join(' / ')+' · ':'')+g.title;by('back').hidden=trail.length<2;by('calls').replaceChildren();by('summary').textContent=(g.profile==='modes'?'Управляющие состояния':'Структурный поток')+'\n'+g.nodes.length+' узлов · '+g.edges.length+' связей\n'+g.note;by('selection').textContent='Выберите станцию или рельсы';by('details').textContent='';
- const geometry=layout(g,svg.getBoundingClientRect().width,wrapped),p=geometry.positions;
+ const width=svg.getBoundingClientRect().width,result=optimized?optimize(g,width,wrapped):null;
+ const geometry=result?result.geometry:layout(g,width,wrapped),p=geometry.positions;
+ by('optimize').disabled=false;by('optimize').textContent=optimized?'Исходный вид':'Оптимизировать';by('optimize').setAttribute('aria-pressed',String(optimized));
+ svg.dataset.optimized=String(optimized);
+ if(result){
+  if(result.reason==='limit')by('summary').textContent+='\nОптимизация: превышен предел 100 узлов / 120 связей.';
+  else by('summary').textContent+='\nПересечения: '+result.before.crossings+' → '+result.after.crossings+(result.reason==='improved'?'':result.before.crossings===0?' · уже без пересечений':' · лучший вариант не найден');
+ }
  extent=geometry.extent;lastWidth=svg.getBoundingClientRect().width;
  by('wrap').disabled=false;by('wrap').textContent=wrapped?'Выпрямить':'Змейка';by('wrap').setAttribute('aria-pressed',String(wrapped));
  svg.dataset.wrapped=String(wrapped);svg.dataset.columns=String(geometry.columns);svg.dataset.bands=String(geometry.bands);
@@ -31,6 +38,7 @@ function render(g,preserve=false){
  if(previous){const candidate=[...world.querySelectorAll('.node,.edge')].find(el=>el.dataset.kind===previous.kind&&el.dataset.id===previous.id);if(candidate)candidate.dispatchEvent(new MouseEvent('click',{bubbles:true}));}
  if(!preserve){if(wrapped)fitWidth();else fit();}else if(autoView==='wrap')fitWidth();else if(autoView==='fit')fit();else update();
 }
+by('optimize').onclick=()=>{if(!graph)return;optimized=!optimized;render(graph,true);};
 by('wrap').onclick=()=>{if(!graph)return;wrapped=!wrapped;autoView=wrapped?'wrap':'fit';render(graph,true);};
 new ResizeObserver(()=>{if(!graph||!wrapped)return;const w=svg.getBoundingClientRect().width;if(Math.abs(w-lastWidth)<1)return;cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{if(graph&&wrapped)render(graph,true);});}).observe(svg);
 by('back').onclick=()=>{if(trail.length>1){trail.pop();render(hierarchy.machines[trail.at(-1)].graph)}};by('fit').onclick=fit;by('plus').onclick=()=>zoom(1.25);by('minus').onclick=()=>zoom(.8);
@@ -38,5 +46,5 @@ svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClien
 svg.addEventListener('pointerdown',e=>{if(e.target.closest('.node,.edge'))return;autoView='manual';drag={px:e.clientX,py:e.clientY,x,y};svg.setPointerCapture(e.pointerId)});
 svg.addEventListener('pointermove',e=>{if(drag){x=drag.x+e.clientX-drag.px;y=drag.y+e.clientY-drag.py;update()}});
 for(const type of ['pointerup','pointercancel'])svg.addEventListener(type,()=>{drag=null});
-window.addEventListener('message',e=>{const d=e.data;if(d?.type!=='graph'||!Number.isSafeInteger(d.revision)||d.revision<=rev)return;rev=d.revision;by('error').hidden=!d.error;if(d.error){graph=null;selected=null;by('wrap').disabled=true;world.replaceChildren();by('calls').replaceChildren();by('back').hidden=true;hierarchy=null;trail=[];by('title').textContent='Ошибка схемы';by('error').textContent=d.error;by('summary').textContent='';by('details').textContent='';return;}hierarchy=d.hierarchy||null;trail=hierarchy?[hierarchy.root]:[];render(hierarchy?hierarchy.machines[hierarchy.root].graph:d.graph);if(d.bundleError)by('summary').textContent+='\nHierarchy: '+d.bundleError;});
+window.addEventListener('message',e=>{const d=e.data;if(d?.type!=='graph'||!Number.isSafeInteger(d.revision)||d.revision<=rev)return;rev=d.revision;by('error').hidden=!d.error;if(d.error){graph=null;selected=null;by('wrap').disabled=true;by('optimize').disabled=true;world.replaceChildren();by('calls').replaceChildren();by('back').hidden=true;hierarchy=null;trail=[];by('title').textContent='Ошибка схемы';by('error').textContent=d.error;by('summary').textContent='';by('details').textContent='';return;}hierarchy=d.hierarchy||null;trail=hierarchy?[hierarchy.root]:[];render(hierarchy?hierarchy.machines[hierarchy.root].graph:d.graph);if(d.bundleError)by('summary').textContent+='\nHierarchy: '+d.bundleError;});
 host.postMessage({type:'ready'});
