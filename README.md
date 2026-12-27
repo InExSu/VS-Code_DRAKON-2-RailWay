@@ -6,6 +6,10 @@
 
 **Русский** · [English](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/blob/main/README.en.md)
 
+<img src="https://raw.githubusercontent.com/InExSu/VS-Code_DRAKON-2-RailWay/main/assets/red-dragon-railway-buran-right.png" alt="Красный дракон с геймпадом и Буран над железной дорогой" width="650">
+
+Иллюстрация создана по запросу владельца проекта.
+
 Локальный просмотр ДРАКОН в виде схемы железной дороги: управляющие состояния и ветви — станции, связи — рельсы, условия — стрелки. Без исполнения DSL или JavaScript из файла и без отправки документов на сервер.
 
 ## Попробовать

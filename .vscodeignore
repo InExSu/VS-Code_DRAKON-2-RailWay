@@ -7,3 +7,4 @@ dist/**
 package-lock.json
 .gitignore
 *.vsix
+assets/red-dragon-railway-buran-right.png

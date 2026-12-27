@@ -2,6 +2,10 @@
 
 [Русский](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/blob/main/README.md) · **English**
 
+<img src="https://raw.githubusercontent.com/InExSu/VS-Code_DRAKON-2-RailWay/main/assets/red-dragon-railway-buran-right.png" alt="Red dragon with a game controller and Buran above a railway" width="650">
+
+Illustration generated at the project owner’s request.
+
 Local railway visualization of DRAKON: control modes and silhouette branches are stations, actual connections are tracks, decisions are switches. No document is sent to a server; no source code or DSL expressions are executed.
 
 ## Try it
