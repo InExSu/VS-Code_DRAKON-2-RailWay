@@ -27,7 +27,7 @@
    const display=dir===1?local:columns-1-local;
    positions.set(n.id,{x:M+display*PX,y:bandY[band]+row.get(n.id)*PY,rank:col,row:row.get(n.id),band,dir});
   }
-  const right=M+(columns-1)*PX+W,extent={w:Math.max(390,right+M),h:wrapped?Math.max(260,y-BAND_GAP+50):Math.max(260,180+Math.max(0,...rows.values())*PY)};
+  const right=M+(columns-1)*PX+W,extent={w:wrapped?Math.max(390,right+M):Math.max(390,140+maxRank*PX+180),h:wrapped?Math.max(260,y-BAND_GAP+50):Math.max(260,180+Math.max(0,...rows.values())*PY)};
   return {positions,extent,columns,bands,right};
  }
  function route(a,b,index,geometry,wrapped){
