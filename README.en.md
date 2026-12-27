@@ -32,6 +32,15 @@ Each transition uses a single visible line in both layouts instead of decorative
 
 When notified of an external edit to a local UTF-8 file, the viewer reads the current bytes of the already-open clean source where the OS supports no-follow reads. An unsaved text buffer always takes precedence; on other platforms updates follow VS Code document events. Read, encoding and size errors are displayed without modifying the source.
 
+## Optimize / Original view (0.1.3 candidate)
+
+**Оптимизировать** (Optimize) searches for a layout with fewer visible track crossings in both straight and Snake modes. The dispatch panel shows the before/after crossing count. Ranks and Snake bands are preserved; only station order within each column is varied. All source transitions, guards, actions and directions remain unchanged. Scoring uses rendered SVG segments (curves approximated within 0.25 canvas units), track overlap, station intrusions and estimated label bounds. A candidate must strictly lower crossings without increasing overlap or obstructions; bends and length break ties. If there are no crossings or no better candidate is found, the map stays unchanged. Bounded search (up to 100 nodes, 120 edges and 24 candidates), not proof of a global optimum. **Исходный вид** (Original view) restores the exact baseline layout for the current mode. Resizing Snake reruns the search. Distinct edges are never removed or merged; crossings are not connections.
+
+Actual DrakonHub fixture `fulfillment.dsl`: 2 crossings → 0.
+
+<img src="https://raw.githubusercontent.com/InExSu/VS-Code_DRAKON-2-RailWay/main/assets/railway-optimize-before.png" alt="Original view with two crossings" width="900">
+<img src="https://raw.githubusercontent.com/InExSu/VS-Code_DRAKON-2-RailWay/main/assets/railway-optimize-after.png" alt="Optimized view with zero crossings" width="900">
+
 ## Semantics and limits
 
 The exact `$ Управляющее состояние` dispatcher uses `= MODE` as stations; tracks derive from actual routes to `Переход: MODE`, and `Итог:` denotes a terminal. An initial mode is not guessed without a model contract. Ordinary algorithms display structural flow: branches, action stops, decision switches, explicit returns and parallel tracks. Loop brackets and joins do not establish execution counts or scheduling.

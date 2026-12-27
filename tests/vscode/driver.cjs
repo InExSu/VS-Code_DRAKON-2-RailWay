@@ -36,6 +36,8 @@ async function execute(op,value){
     case 'edgePairs':return frame.locator('.edge').evaluateAll(es=>es.map(e=>[e.dataset.from,e.dataset.to,e.getAttribute('aria-label'),e.querySelector('.track').getAttribute('marker-end')]));
     case 'positions':return frame.locator('.node').evaluateAll(ns=>ns.map(n=>[n.dataset.id,n.dataset.x,n.dataset.y]));
     case 'singleRail':return frame.locator('.edge').evaluateAll(es=>es.length>0&&es.every(e=>e.querySelectorAll('path').length===2&&e.querySelectorAll('.track').length===1&&getComputedStyle(e.querySelector('.hit')).stroke==='rgba(0, 0, 0, 0)'&&getComputedStyle(e.querySelector('.hit')).strokeWidth==='18px'&&!e.querySelector('.track').hasAttribute('marker-end')));
+    case 'summary':return frame.locator('#summary').textContent();
+    case 'paths':return frame.locator('.edge .track').evaluateAll(es=>es.map(e=>e.getAttribute('d')));
     case 'wrapped':return frame.locator('#wrap').getAttribute('aria-pressed');
     case 'press':await frame.getByRole('button',{name:value,exact:true}).press('Enter');return true;
     case 'title':return frame.locator('#title').textContent();

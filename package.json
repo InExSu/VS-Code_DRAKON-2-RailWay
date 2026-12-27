@@ -2,7 +2,7 @@
   "name": "drakon-2-railway",
   "displayName": "DRAKON Railway",
   "description": "Offline interactive railway map of DrakonHub DSL and native diagrams",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "publisher": "InExSu",
   "license": "MIT",
   "engines": {

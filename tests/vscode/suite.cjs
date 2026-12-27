@@ -71,6 +71,14 @@ async function run(){
   await ui.call('press','Выпрямить');await until(async()=>await ui.call('wrapBands')===1,'straight layout');assert.deepEqual(await ui.call('positions'),positions);
   await ui.call('press','Змейка');await until(async()=>await ui.call('wrapBands')>1,'repeat wrap');await ui.call('press','Выпрямить');await until(async()=>await ui.call('wrapBands')===1,'repeat straighten');assert.deepEqual(await ui.call('edgePairs'),pairs);assert.equal(await fs.readFile(long,'utf8'),longSource);
   console.log('DESKTOP OK long DSL single visible rail, snake, two toggles, no writes');
+  const opt=path.join(work,'fulfillment.dsl'),optSource=await fs.readFile(opt,'utf8');
+  await vscode.commands.executeCommand('vscode.openWith',vscode.Uri.file(opt),viewType);await ui.call('find','fulfillment · Управление подготовкой');
+  const optPairs=await ui.call('edgePairs'),optPositions=await ui.call('positions'),optPaths=await ui.call('paths');
+  await ui.call('press','Оптимизировать');await until(async()=>/Пересечения: 2 → 0/.test(await ui.call('summary')),'geometric improvement');
+  assert.deepEqual(await ui.call('edgePairs'),optPairs);assert.notDeepEqual(await ui.call('positions'),optPositions);
+  await ui.call('press','Исходный вид');assert.deepEqual(await ui.call('positions'),optPositions);assert.deepEqual(await ui.call('paths'),optPaths);
+  assert.equal(await fs.readFile(opt,'utf8'),optSource);
+  console.log('DESKTOP OK real fulfillment optimization and exact restoration, no writes');
  }finally{ui.dispose();}
 }
 module.exports={run};

@@ -58,6 +58,25 @@ async function main(){
   await singleRail();for(const e of pair){await page.getByRole('button',{name:e.from+' → '+e.to+' '+e.label,exact:true}).press('Enter');assert.match(await page.locator('#details').textContent(),new RegExp(e.label));}
   await page.getByRole('button',{name:'Змейка',exact:true}).click();await singleRail();assert.equal(await page.locator('.edge').count(),doubleGuard.edges.length);await page.getByRole('button',{name:'Выпрямить',exact:true}).click();
   console.log('BROWSER OK exactly one visible rail per edge, transparent hit/selection and independent parallel guard links in both modes');
+  const optFile=path.join(__dirname,'fixtures','fulfillment.dsl'),optSource=await fs.readFile(optFile,'utf8'),optGraph=parse(optSource,'.dsl');
+  await send({graph:optGraph});await page.waitForFunction(()=>document.querySelector('#title').textContent==='Управление подготовкой');
+  const geometrySnapshot=()=>page.evaluate(()=>({nodes:[...document.querySelectorAll('.node')].map(n=>[n.dataset.id,n.dataset.x,n.dataset.y]),paths:[...document.querySelectorAll('.edge .track')].map(p=>p.getAttribute('d'))}));
+  const oldGeo=await geometrySnapshot(),oldEdges=await snapshot();
+  if(process.env.OPT_SCREENSHOT)await page.screenshot({path:process.env.OPT_SCREENSHOT+'-before.png'});
+  await page.getByRole('button',{name:'Оптимизировать',exact:true}).click();
+  assert.match(await page.locator('#summary').textContent(),/Пересечения: 2 → 0/);
+  assert.notDeepEqual(await geometrySnapshot(),oldGeo);assert.deepEqual(await snapshot(),oldEdges);await singleRail();
+  if(process.env.OPT_SCREENSHOT)await page.screenshot({path:process.env.OPT_SCREENSHOT+'-after.png'});
+  await page.getByRole('button',{name:'Исходный вид',exact:true}).click();assert.deepEqual(await geometrySnapshot(),oldGeo);
+  await page.getByRole('button',{name:'Змейка',exact:true}).click();const snakeGeo=await geometrySnapshot();
+  await page.getByRole('button',{name:'Оптимизировать',exact:true}).click();
+  await page.setViewportSize({width:620,height:800});await page.waitForFunction(()=>Number(document.querySelector('#svg').dataset.columns)<=2);
+  assert.deepEqual(await snapshot(),oldEdges);
+  await page.setViewportSize({width:1280,height:800});await page.waitForFunction(()=>Number(document.querySelector('#svg').dataset.columns)>2);
+  await page.getByRole('button',{name:'Исходный вид',exact:true}).click();assert.deepEqual(await geometrySnapshot(),snakeGeo);
+  await page.getByRole('button',{name:'Выпрямить',exact:true}).click();assert.deepEqual(await geometrySnapshot(),oldGeo);
+  assert.equal(await fs.readFile(optFile,'utf8'),optSource);
+  console.log('BROWSER OK optimization real fulfillment 2→0, exact restoration, snake resize, same routes and source');
   await send({error:'Bad reference'});await page.waitForFunction(()=>!document.querySelector('#error').hidden);assert.equal(await page.locator('.node').count(),0);
   const inert=parse('# Test\n  <script>window.bad=true</script>','.dsl');await send({graph:inert});await page.waitForFunction(()=>document.querySelector('#title').textContent==='Test');assert.equal(await page.evaluate(()=>window.bad),undefined);
   await page.setViewportSize({width:480,height:700});await page.locator('#fit').click();assert.ok(await page.locator('#fit').isVisible());assert.equal(await fs.readFile(filename,'utf8'),source);

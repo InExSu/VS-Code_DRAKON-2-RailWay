@@ -149,7 +149,7 @@
   const groups=new Map(),incoming=new Map(),outgoing=new Map();
   for(const [id,p] of original.positions){if(!groups.has(p.rank))groups.set(p.rank,[]);groups.get(p.rank).push(id);}
   for(const e of graph.edges){if(!incoming.has(e.to))incoming.set(e.to,[]);incoming.get(e.to).push(e.from);if(!outgoing.has(e.from))outgoing.set(e.from,[]);outgoing.get(e.from).push(e.to);}
-  let best=original,after=before,bestOrder=groups,budget=24;
+  let best=original,after=before,bestOrder=groups,budget=Math.min(24,Math.max(4,Math.floor(57600/Math.max(1,graph.edges.length**2))));
   const tuple=m=>[m.crossings,m.overlap,m.stations,m.labels,m.bends,m.length];
   function better(a,b){const aa=tuple(a),bb=tuple(b);for(let i=0;i<aa.length;i++)if(aa[i]!==bb[i])return aa[i]<bb[i];return false;}
   function attempt(order){
