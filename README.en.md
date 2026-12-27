@@ -22,6 +22,12 @@ Local railway visualization of DRAKON: control modes and silhouette branches are
 
 **Змейка** (Snake) wraps a long track into rows based on the actual editor width: first row left to right, next right to left. Short vertical rails join row ends only where a real source transition exists. Graphical arrowheads are omitted in both modes; directions remain in transition details. Resizing recomputes the columns. **Выпрямить** (Straighten) restores the original straight layout. Use ±/wheel zoom and background drag to move downward; Fit shows the entire graph. Conditions, transition directions (in details), child navigation and selected station/track remain available. Branching and cyclic graphs use extra routed tracks around rows; complex routes may cross, not implying additional connections. Select a track for its exact guard/direction. Very narrow editors use one column. No source writes.
 
+## Single track lines (0.1.2)
+
+Each transition uses a single visible line in both layouts instead of decorative double rails. The wide transparent hit area and selection highlight are retained. Distinct transitions sharing endpoints are not merged: guards, direction, details and keyboard selection remain independent. No arrowheads.
+
+When notified of an external edit to a local UTF-8 file, the viewer reads the current bytes of the already-open clean source where the OS supports no-follow reads. An unsaved text buffer always takes precedence; on other platforms updates follow VS Code document events. Read, encoding and size errors are displayed without modifying the source.
+
 ## Semantics and limits
 
 The exact `$ Управляющее состояние` dispatcher uses `= MODE` as stations; tracks derive from actual routes to `Переход: MODE`, and `Итог:` denotes a terminal. An initial mode is not guessed without a model contract. Ordinary algorithms display structural flow: branches, action stops, decision switches, explicit returns and parallel tracks. Loop brackets and joins do not establish execution counts or scheduling.
