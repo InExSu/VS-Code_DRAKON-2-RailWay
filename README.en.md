@@ -2,6 +2,8 @@
 
 [Русский](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/blob/main/README.md) · **English**
 
+**[Download DRAKON Railway 0.1.0 (.vsix)](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases/download/v0.1.0/drakon-2-railway-0.1.0.vsix)** · [All releases](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases)
+
 <img src="https://raw.githubusercontent.com/InExSu/VS-Code_DRAKON-2-RailWay/main/assets/red-dragon-railway-buran-right.png" alt="Red dragon with a game controller and Buran above a railway" width="650">
 
 Illustration generated at the project owner’s request.
@@ -10,7 +12,7 @@ Local railway visualization of DRAKON: control modes and silhouette branches are
 
 ## Try it
 
-1. Download the verified VSIX from a successful [CI run](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/actions/workflows/ci.yml) artifact (extract ZIP), or [GitHub Releases](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases) when published.
+1. Download the verified VSIX from a successful [CI run](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/actions/workflows/ci.yml) artifact (extract ZIP), or [download the published 0.1.0 VSIX](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases/download/v0.1.0/drakon-2-railway-0.1.0.vsix).
 2. In VS Code open Extensions → … → Install from VSIX. Ordinary maps work on Windows/Linux/macOS in principle.
 3. Open a `.dsl`, `.drakon` or `.drakon.json` file, right-click its tab → Reopen Editor With… → DRAKON Railway. It does not replace the text editor or DRAKON Preview by default.
 4. Download the [complete DrakonHub hierarchy example](https://github.com/InExSu/claude-skills/tree/61e56b0f55f7ceaef191e9541b92fab30a09551d/drakonhub/examples/hierarchy) with adjacent DSL/native/model files. Open `order.dsl`: NEW → CHECKING → SHIP/REJECT. Select CHECKING, open fulfillment, then stock or payment. The parent button returns to the previous map.

@@ -6,6 +6,8 @@
 
 **Русский** · [English](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/blob/main/README.en.md)
 
+**[Скачать DRAKON Railway 0.1.0 (.vsix)](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases/download/v0.1.0/drakon-2-railway-0.1.0.vsix)** · [Все релизы](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases)
+
 <img src="https://raw.githubusercontent.com/InExSu/VS-Code_DRAKON-2-RailWay/main/assets/red-dragon-railway-buran-right.png" alt="Красный дракон с геймпадом и Буран над железной дорогой" width="650">
 
 Иллюстрация создана по запросу владельца проекта.
@@ -14,7 +16,7 @@
 
 ## Попробовать
 
-1. Скачайте проверенный VSIX со страницы успешного [CI](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/actions/workflows/ci.yml) (artifact, распакуйте ZIP) или из [GitHub Releases](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases), когда будет выпущена версия.
+1. Скачайте проверенный VSIX со страницы успешного [CI](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/actions/workflows/ci.yml) (artifact, распакуйте ZIP) или скачайте [выпущенный VSIX версии 0.1.0](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases/download/v0.1.0/drakon-2-railway-0.1.0.vsix).
 2. В VS Code Extensions → … → Install from VSIX. Подходит Windows, Linux, macOS для обычного просмотра.
 3. Откройте файл `.dsl`, `.drakon` или `.drakon.json`, правой кнопкой по вкладке → Reopen Editor With… → DRAKON Railway. Обычный редактор и DRAKON Preview не заменяются по умолчанию.
 4. Для примера скачайте [полный комплект DrakonHub](https://github.com/InExSu/claude-skills/tree/61e56b0f55f7ceaef191e9541b92fab30a09551d/drakonhub/examples/hierarchy) (соседние DSL, native и JSON-контракты). Откройте `order.dsl`: NEW → CHECKING → SHIP/REJECT. На CHECKING выберите «Открыть fulfillment», затем stock или payment. Кнопка «Родитель» возвращает назад.
