@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{createHash}=require('node:crypto'),yauzl=require('yauzl');
 const root=path.resolve(__dirname,'..'),pkg=require('../package.json'),output=path.join(root,'dist',pkg.name+'-'+pkg.version+'.vsix');
-const sources=new Map(['package.json','src/graph.js','src/hierarchy.js','src/extension.js','media/railway.js','media/railway.css','README.en.md'].map(s=>['extension/'+s,s]));
+const sources=new Map(['package.json','src/graph.js','src/hierarchy.js','src/extension.js','media/railway.js','media/layout.js','media/railway.css','README.en.md'].map(s=>['extension/'+s,s]));
 sources.set('extension/LICENSE.txt','LICENSE');sources.set('extension/readme.md','README.md');
 const expected=new Set([...sources.keys(),'[Content_Types].xml','extension.vsixmanifest']);
 async function verify(file=output){
