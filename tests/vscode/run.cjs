@@ -31,8 +31,8 @@ async function main(){
     const version=process.env.VSCODE_VERSION||'stable';
     if(version!=='stable'&&!/^\d+\.\d+\.\d+$/.test(version))throw Error('Invalid VS Code test version');
     const result=await runTests({
-      version,reuseMachineInstall:false,extensionDevelopmentPath:process.env.RAILWAY_DIAGNOSTIC_ROOT||root,
-      extensionTestsPath:path.join(__dirname,process.env.RAILWAY_DIAGNOSTIC_ROOT?'diagnostic-suite.cjs':'suite.cjs'),
+      version,reuseMachineInstall:false,extensionDevelopmentPath:root,
+      extensionTestsPath:path.join(__dirname,'suite.cjs'),
       extensionTestsEnv:{DRAKON_E2E_PORT:String(port),DRAKON_E2E_WORKSPACE:workspace,DRAKON_E2E_NODE:process.execPath},
       launchArgs:[workspace,'--user-data-dir',path.join(profile,'userdata'),'--extensions-dir',extensions,
         '--disable-extensions','--skip-welcome','--skip-release-notes','--disable-workspace-trust',

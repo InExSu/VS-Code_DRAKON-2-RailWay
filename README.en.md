@@ -26,6 +26,8 @@ Local railway visualization of DRAKON: control modes and silhouette branches are
 
 Each transition uses a single visible line in both layouts instead of decorative double rails. The wide transparent hit area and selection highlight are retained. Distinct transitions sharing endpoints are not merged: guards, direction, details and keyboard selection remain independent. No arrowheads.
 
+When notified of an external edit to a local UTF-8 file, the viewer reads the current bytes of the already-open clean source where the OS supports no-follow reads. An unsaved text buffer always takes precedence; on other platforms updates follow VS Code document events. Read, encoding and size errors are displayed without modifying the source.
+
 ## Semantics and limits
 
 The exact `$ Управляющее состояние` dispatcher uses `= MODE` as stations; tracks derive from actual routes to `Переход: MODE`, and `Итог:` denotes a terminal. An initial mode is not guessed without a model contract. Ordinary algorithms display structural flow: branches, action stops, decision switches, explicit returns and parallel tracks. Loop brackets and joins do not establish execution counts or scheduling.
