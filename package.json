@@ -1,0 +1,59 @@
+{
+  "name": "drakon-2-railway",
+  "displayName": "DRAKON Railway",
+  "description": "Offline interactive railway map of DrakonHub DSL and native diagrams",
+  "version": "0.1.0",
+  "publisher": "InExSu",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/InExSu/VS-Code_DRAKON-2-RailWay.git"
+  },
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onCustomEditor:inexsu.drakonRailway"
+  ],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "inexsu.drakonRailway",
+        "displayName": "DRAKON Railway",
+        "selector": [
+          {
+            "filenamePattern": "*.dsl"
+          },
+          {
+            "filenamePattern": "*.drakon"
+          },
+          {
+            "filenamePattern": "*.drakon.json"
+          }
+        ],
+        "priority": "option"
+      }
+    ]
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "package": "vsce package --no-dependencies --out drakon-2-railway-0.1.0.vsix",
+    "test:browser": "node tests/browser.cjs"
+  },
+  "devDependencies": {
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "playwright": "1.62.1",
+    "yauzl": "3.4.0"
+  },
+  "dependencies": {}
+}

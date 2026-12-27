@@ -1,0 +1,1 @@
+Fixtures copied unmodified from InExSu/claude-skills commit 61e56b0f55f7ceaef191e9541b92fab30a09551d, drakonhub/examples/hierarchy (order/fulfillment) and templates/order.dsl (silhouette). MIT. See https://github.com/InExSu/claude-skills/blob/61e56b0f55f7ceaef191e9541b92fab30a09551d/LICENSE.
