@@ -33,21 +33,31 @@ async function main(){
   await page.mouse.move(25,120);await page.mouse.down();await page.mouse.move(80,180);await page.mouse.up();assert.notEqual(await page.locator('#world').getAttribute('transform'),transform);
   const longFile=path.join(__dirname,'fixtures','long-route.dsl'),longSource=await fs.readFile(longFile,'utf8'),longGraph=parse(longSource,'.dsl');
   await send({graph:longGraph});await page.waitForFunction(n=>document.querySelectorAll('.node').length===n,longGraph.nodes.length);
-  const snapshot=()=>page.locator('.edge').evaluateAll(es=>es.map(e=>({from:e.dataset.from,to:e.dataset.to,label:e.getAttribute('aria-label'),arrow:e.querySelector('.track-inner').getAttribute('marker-end')})));
+  const snapshot=()=>page.locator('.edge').evaluateAll(es=>es.map(e=>({from:e.dataset.from,to:e.dataset.to,label:e.getAttribute('aria-label'),arrow:e.querySelector('.track').getAttribute('marker-end')})));
+  const singleRail=async()=>{const metrics=await page.locator('.edge').evaluateAll(es=>es.map(e=>{const paths=[...e.querySelectorAll('path')],painted=paths.filter(p=>getComputedStyle(p).stroke!=='rgba(0, 0, 0, 0)'&&getComputedStyle(p).stroke!=='none');const hit=e.querySelector('.hit');return {paths:paths.length,painted:painted.length,track:painted[0]?.classList.contains('track'),hit:getComputedStyle(hit).strokeWidth,marker:painted[0]?.getAttribute('marker-end')};}));assert.ok(metrics.length>0);assert.ok(metrics.every(m=>m.paths===2&&m.painted===1&&m.track&&m.hit==='18px'&&m.marker===null),'one visible stroke and separate transparent hit area per real edge');};
+  await singleRail();
   const edges=await snapshot();assert.ok(edges.every(e=>e.arrow===null),'no graphical arrowheads');const straight=await page.locator('.node').evaluateAll(ns=>ns.map(n=>[n.dataset.id,n.dataset.x,n.dataset.y]));
   await page.getByRole('button',{name:'Змейка',exact:true}).click();await page.waitForFunction(()=>+document.querySelector('#svg').dataset.bands>1);
   const bands=+(await page.locator('#svg').getAttribute('data-bands'));
-  assert.deepEqual(await snapshot(),edges);assert.ok(await page.locator('.node').evaluateAll(ns=>ns.some(n=>+n.dataset.band>0)));
+  assert.deepEqual(await snapshot(),edges);await singleRail();assert.ok(await page.locator('.node').evaluateAll(ns=>ns.some(n=>+n.dataset.band>0)));
   // Actual first inter-band edge: mouse click its vertical rail, then read
   // original endpoint details. No forced click or fabricated connector.
   const cross=await page.evaluate(()=>{const nodes=new Map([...document.querySelectorAll('.node')].map(n=>[n.dataset.id,n]));const edge=[...document.querySelectorAll('.edge')].find(e=>+nodes.get(e.dataset.to).dataset.band>+nodes.get(e.dataset.from).dataset.band);const path=edge.querySelector('.hit');const p=path.getPointAtLength(path.getTotalLength()/2);const screen=p.matrixTransform(path.getScreenCTM());return {x:screen.x,y:screen.y,label:edge.getAttribute('aria-label')};});
   // At this fixture's first wrap the vertical rail is visible.
-  await page.mouse.click(cross.x,cross.y);assert.match(await page.locator('#selection').textContent(),/Переход:/);
+  await page.mouse.click(cross.x,cross.y);assert.match(await page.locator('#selection').textContent(),/Переход:/);assert.equal(await page.locator('.edge.selected .track').evaluate(e=>getComputedStyle(e).strokeWidth),'4px');
   await page.setViewportSize({width:620,height:800});await page.waitForFunction(n=>+document.querySelector('#svg').dataset.bands>n,bands);assert.deepEqual(await snapshot(),edges);
   await page.getByRole('button',{name:'Выпрямить',exact:true}).click();assert.deepEqual(await page.locator('.node').evaluateAll(ns=>ns.map(n=>[n.dataset.id,n.dataset.x,n.dataset.y])),straight);
   await page.getByRole('button',{name:'Змейка',exact:true}).click();await page.getByRole('button',{name:'Выпрямить',exact:true}).click();assert.deepEqual(await snapshot(),edges);
   await page.setViewportSize({width:1280,height:800});assert.equal(await fs.readFile(longFile,'utf8'),longSource);
   console.log('BROWSER OK snake wrap, real inter-row rail click, resize, repeated toggles and exact unchanged edges');
+  // Two genuine guarded links can share endpoints. Keep both independently
+  // keyboard-selectable rather than de-duplicating semantic transitions.
+  const doubleGuard=parse('# Choice\n  ? Ready?\n    да:\n    нет:\n  Continue\n','.dsl');
+  const pair=doubleGuard.edges.filter(e=>e.label==='да'||e.label==='нет');assert.equal(pair.length,2);assert.equal(pair[0].from,pair[1].from);assert.equal(pair[0].to,pair[1].to);
+  await send({graph:doubleGuard});await page.waitForFunction(()=>document.querySelector('#title').textContent==='Choice');
+  await singleRail();for(const e of pair){await page.getByRole('button',{name:e.from+' → '+e.to+' '+e.label,exact:true}).press('Enter');assert.match(await page.locator('#details').textContent(),new RegExp(e.label));}
+  await page.getByRole('button',{name:'Змейка',exact:true}).click();await singleRail();assert.equal(await page.locator('.edge').count(),doubleGuard.edges.length);await page.getByRole('button',{name:'Выпрямить',exact:true}).click();
+  console.log('BROWSER OK exactly one visible rail per edge, transparent hit/selection and independent parallel guard links in both modes');
   await send({error:'Bad reference'});await page.waitForFunction(()=>!document.querySelector('#error').hidden);assert.equal(await page.locator('.node').count(),0);
   const inert=parse('# Test\n  <script>window.bad=true</script>','.dsl');await send({graph:inert});await page.waitForFunction(()=>document.querySelector('#title').textContent==='Test');assert.equal(await page.evaluate(()=>window.bad),undefined);
   await page.setViewportSize({width:480,height:700});await page.locator('#fit').click();assert.ok(await page.locator('#fit').isVisible());assert.equal(await fs.readFile(filename,'utf8'),source);
