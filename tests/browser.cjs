@@ -34,7 +34,7 @@ async function main(){
   const longFile=path.join(__dirname,'fixtures','long-route.dsl'),longSource=await fs.readFile(longFile,'utf8'),longGraph=parse(longSource,'.dsl');
   await send({graph:longGraph});await page.waitForFunction(n=>document.querySelectorAll('.node').length===n,longGraph.nodes.length);
   const snapshot=()=>page.locator('.edge').evaluateAll(es=>es.map(e=>({from:e.dataset.from,to:e.dataset.to,label:e.getAttribute('aria-label'),arrow:e.querySelector('.track-inner').getAttribute('marker-end')})));
-  const edges=await snapshot(),straight=await page.locator('.node').evaluateAll(ns=>ns.map(n=>[n.dataset.id,n.dataset.x,n.dataset.y]));
+  const edges=await snapshot();assert.ok(edges.every(e=>e.arrow===null),'no graphical arrowheads');const straight=await page.locator('.node').evaluateAll(ns=>ns.map(n=>[n.dataset.id,n.dataset.x,n.dataset.y]));
   await page.getByRole('button',{name:'Змейка',exact:true}).click();await page.waitForFunction(()=>+document.querySelector('#svg').dataset.bands>1);
   const bands=+(await page.locator('#svg').getAttribute('data-bands'));
   assert.deepEqual(await snapshot(),edges);assert.ok(await page.locator('.node').evaluateAll(ns=>ns.some(n=>+n.dataset.band>0)));

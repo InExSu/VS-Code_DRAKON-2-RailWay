@@ -20,7 +20,7 @@ Local railway visualization of DRAKON: control modes and silhouette branches are
 
 ## Snake / Straighten (0.1.1)
 
-**Змейка** (Snake) wraps a long track into rows based on the actual editor width: first row left to right, next right to left. Row ends connect only where a real source transition exists. Resizing recomputes the columns. **Выпрямить** (Straighten) restores the original straight layout. Use ±/wheel zoom and background drag to move downward; Fit shows the entire graph. Conditions, arrow directions, child navigation and selected station/track remain available. Branching and cyclic graphs use extra routed tracks around rows; complex routes may cross, not implying additional connections. Select a track for its exact guard/direction. Very narrow editors use one column. No source writes.
+**Змейка** (Snake) wraps a long track into rows based on the actual editor width: first row left to right, next right to left. Short vertical rails join row ends only where a real source transition exists. Graphical arrowheads are omitted in both modes; directions remain in transition details. Resizing recomputes the columns. **Выпрямить** (Straighten) restores the original straight layout. Use ±/wheel zoom and background drag to move downward; Fit shows the entire graph. Conditions, transition directions (in details), child navigation and selected station/track remain available. Branching and cyclic graphs use extra routed tracks around rows; complex routes may cross, not implying additional connections. Select a track for its exact guard/direction. Very narrow editors use one column. No source writes.
 
 ## Semantics and limits
 

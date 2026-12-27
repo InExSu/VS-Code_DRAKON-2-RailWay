@@ -21,7 +21,7 @@ function render(g,preserve=false){
   const a=p.get(e.from),b=p.get(e.to);if(!a||!b)continue;const group=element('g',{class:'edge','aria-label':e.from+' → '+e.to+' '+e.label});
   const {d,labelX,labelY}=route(a,b,i,geometry,wrapped);
   group.dataset.kind='edge';group.dataset.id=String(i);group.dataset.from=e.from;group.dataset.to=e.to;
-  group.append(element('path',{d,class:'track'}),element('path',{d,class:'track-inner','marker-end':'url(#arrow)'}),element('path',{d,class:'hit'}));
+  group.append(element('path',{d,class:'track'}),element('path',{d,class:'track-inner'}),element('path',{d,class:'hit'}));
   if(e.label){const shown=e.label.includes(' — ')?e.label.split(' — ').at(-1):e.label;group.append(element('text',{x:labelX,y:labelY,'text-anchor':'middle'},shown.length>15?shown.slice(0,14)+'…':shown));}
   bind(group,()=>select(group,'Переход: '+(g.nodes.find(n=>n.id===e.from)?.label||e.from)+' → '+(g.nodes.find(n=>n.id===e.to)?.label||e.to),[e.label,...e.steps]));world.append(group);
  }
