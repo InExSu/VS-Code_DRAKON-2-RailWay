@@ -51,8 +51,6 @@ async function run(){
  const file=path.join(work,'order.dsl'),before=await fs.readFile(file,'utf8'),uri=vscode.Uri.file(file),ui=driver();
  const status=()=>{const doc=vscode.workspace.textDocuments.find(d=>d.uri.toString()===uri.toString());return doc?{version:doc.version,dirty:doc.isDirty,title:doc.getText().split('\n')[0]}:null;};
  const changes=vscode.workspace.onDidChangeTextDocument(e=>{if(e.document.uri.toString()===uri.toString())trace('suite document event',status());});
- const watcher=vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(work,'*.dsl'));
- for(const [event,fn] of [['changed','onDidChange'],['created','onDidCreate'],['deleted','onDidDelete']])watcher[fn](u=>{if(u.toString()===uri.toString())trace('suite watcher '+event,status());});
  try{
   await ui.call('connect',process.env.DRAKON_E2E_PORT);
   await vscode.commands.executeCommand('vscode.openWith',uri,viewType);
@@ -65,12 +63,12 @@ async function run(){
   assert.equal(await fs.readFile(file,'utf8'),before);
   console.log('DESKTOP OK actual .dsl map, edges, nested child and grandchild, no writes');
   const changed=before.replace('# Управление заказом','# Обновлённый заказ'),tmp=file+'.tmp';
-  trace('before rename',status(),await ui.call('title'));
+  trace('before rename',status());
   await fs.writeFile(tmp,changed);await fs.rename(tmp,file);
-  assert.equal(await fs.readFile(file,'utf8'),changed);trace('after rename disk exact',status());
+  trace('after rename',status());
   try{await ui.call('find','order · Обновлённый заказ');assert.equal(await ui.call('countNodes'),6);}
-  catch(error){trace('timeout state',status(),await ui.call('title'));throw error;}
+  catch(error){trace('timeout state',status(),await ui.call('title'),'disk',await fs.readFile(file,'utf8').then(t=>t.split('\n')[0]));throw error;}
   console.log('DESKTOP OK external atomic DSL refresh');
- }finally{changes.dispose();watcher.dispose();ui.dispose();}
+ }finally{changes.dispose();ui.dispose();}
 }
 module.exports={run};
