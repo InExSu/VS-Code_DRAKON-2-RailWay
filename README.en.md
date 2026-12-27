@@ -1,0 +1,32 @@
+# DRAKON Railway
+
+[Русский](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/blob/main/README.md) · **English**
+
+Local railway visualization of DRAKON: control modes and silhouette branches are stations, actual connections are tracks, decisions are switches. No document is sent to a server; no source code or DSL expressions are executed.
+
+## Try it
+
+1. Download the verified VSIX from a successful [CI run](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/actions/workflows/ci.yml) artifact (extract ZIP), or [GitHub Releases](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases) when published.
+2. In VS Code open Extensions → … → Install from VSIX. Ordinary maps work on Windows/Linux/macOS in principle.
+3. Open a `.dsl`, `.drakon` or `.drakon.json` file, right-click its tab → Reopen Editor With… → DRAKON Railway. It does not replace the text editor or DRAKON Preview by default.
+4. Download the [complete DrakonHub hierarchy example](https://github.com/InExSu/claude-skills/tree/61e56b0f55f7ceaef191e9541b92fab30a09551d/drakonhub/examples/hierarchy) with adjacent DSL/native/model files. Open `order.dsl`: NEW → CHECKING → SHIP/REJECT. Select CHECKING, open fulfillment, then stock or payment. The parent button returns to the previous map.
+5. Wheel/± zoom; drag background to pan; fit restores the whole map. Select a station or track (mouse or keyboard) to inspect its original labels, guards and ordered actions.
+
+## Semantics and limits
+
+The exact `$ Управляющее состояние` dispatcher uses `= MODE` as stations; tracks derive from actual routes to `Переход: MODE`, and `Итог:` denotes a terminal. An initial mode is not guessed without a model contract. Ordinary algorithms display structural flow: branches, action stops, decision switches, explicit returns and parallel tracks. Loop brackets and joins do not establish execution counts or scheduling.
+
+Native format: DrakonHub JSON with `type: drakon` and `items`. DSL supports canonical indentation and markers `# @ ? да: нет: $ = ~ ^ + & << >> > % !par !pause !timer !ctrl !endctrl`. Unsupported callouts, escaped text and unknown structures require native input. This is a structural viewer, not a general DSL compiler or complete DrakonHub validator.
+
+Hierarchy v1 uses local sibling `hierarchy.json`, `<machine>.dsl/.drakon` and `<machine>.model.json` files. Child navigation resolves actual insertion labels through `calls`, and the entry mode through `initialMode`. No arbitrary paths/symlinks; limit 64 machines, 4 MB and depth 16. If O_NOFOLLOW is unavailable (Windows), hierarchy disclosure is disabled; ordinary single maps still work. Concurrent groups and compositions are not expanded.
+
+No implied moving trains, real time, resources, scheduling or proof of correctness. Use [drakonhub](https://github.com/InExSu/claude-skills/tree/master/drakonhub) and [drakon-4-code](https://github.com/InExSu/claude-skills/tree/master/drakon-4-code) for independent verification. See [DRAKON](https://drakon.su/) and [DrakonHub](https://drakonhub.com/).
+
+## Build and verify
+
+Node 24: `npm ci --ignore-scripts --no-audit --no-fund`, `npm test`, `npx --no-install playwright install chromium`, `npm run test:browser`, `npm run package`. Packaging checks an exact file allowlist and source bytes, emits SHA256; use `npm run verify:vsix` to recheck. Actual desktop VS Code: `npm run test:desktop` (headless Linux: `xvfb-run -a npm run test:desktop`). CI tests stable and 1.85.0 using a disposable profile. Runtime has no npm dependencies; dev dependency/browser installation needs network.
+Native and DSL fixtures pinned to claude-skills 61e56b0f55f7ceaef191e9541b92fab30a09551d. Desktop Windows/macOS have not been independently tested.
+
+## Release
+
+Bump package.json/package-lock.json versions, update docs, and merge a verified ordinary PR. A separate main commit adding **only** `.github/release-requests/vX.Y.Z.json` containing `{"version":"X.Y.Z"}` requests GitHub Release of the checked VSIX. Owner InExSu only; no existing tag/release overwrite. Marketplace publishing is not configured. Ordinary PRs never publish releases.

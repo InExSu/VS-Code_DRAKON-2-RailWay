@@ -1,0 +1,35 @@
+# DRAKON Railway
+
+[![CI](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/actions/workflows/ci.yml)
+![MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-0.1.0-blue)
+
+**Русский** · [English](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/blob/main/README.en.md)
+
+Локальный просмотр ДРАКОН в виде схемы железной дороги: управляющие состояния и ветви — станции, связи — рельсы, условия — стрелки. Без исполнения DSL или JavaScript из файла и без отправки документов на сервер.
+
+## Попробовать
+
+1. Скачайте проверенный VSIX со страницы успешного [CI](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/actions/workflows/ci.yml) (artifact, распакуйте ZIP) или из [GitHub Releases](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases), когда будет выпущена версия.
+2. В VS Code Extensions → … → Install from VSIX. Подходит Windows, Linux, macOS для обычного просмотра.
+3. Откройте файл `.dsl`, `.drakon` или `.drakon.json`, правой кнопкой по вкладке → Reopen Editor With… → DRAKON Railway. Обычный редактор и DRAKON Preview не заменяются по умолчанию.
+4. Для примера скачайте [полный комплект DrakonHub](https://github.com/InExSu/claude-skills/tree/61e56b0f55f7ceaef191e9541b92fab30a09551d/drakonhub/examples/hierarchy) (соседние DSL, native и JSON-контракты). Откройте `order.dsl`: NEW → CHECKING → SHIP/REJECT. На CHECKING выберите «Открыть fulfillment», затем stock или payment. Кнопка «Родитель» возвращает назад.
+5. Колесо и кнопки ± меняют масштаб, перетаскивание фона перемещает карту. «Вписать» показывает весь граф. Нажатие на станцию или рельсы показывает точные подписи/условия и локальные действия; доступно клавиатурой.
+
+## Что означают рельсы
+
+- Для диспетчера `$ Управляющее состояние` варианты `= MODE` — станции. Переходы извлекаются из реальных путей к `Переход: MODE`, итог — конечная станция. Для каждого перехода сохранены условия со значением да/нет и порядок действий, без вычисления выражений. Вне комплекта начальное состояние не угадывается.
+- Для обычного алгоритма — структурная карта: ветви являются станциями, действия промежуточными остановками; выборы, явные возвраты и параллельные ветви показываются по нативным связям. Скобки циклов и соединение параллельных ветвей не доказывают число повторов или расписание.
+- Нативный формат DrakonHub `type: drakon`, `items`. DSL — канонические отступы и маркеры `# @ ? да: нет: $ = ~ ^ + & << >> > % !par !pause !timer !ctrl !endctrl`; неподдерживаемые выноски `*`, escape-последовательности и неизвестные конструкции требуют нативный файл. Не универсальный компилятор DSL, не полноценный валидатор DrakonHub.
+- Иерархия v1: в одном каталоге `hierarchy.json`, `<machine>.dsl/.drakon` и `<machine>.model.json`; переход между машинами лишь по действительным вставкам и полю `calls`. `initialMode` берётся из контракта. Группа параллельных автоматов и составная композиция не поддерживаются как иерархия. Без символьных ссылок, max 64 машины / 4 МБ / 16 уровней, чтение дочернего файла не выполняет его. На Windows при отсутствии O_NOFOLLOW раскрытие комплекта отключено; одиночная карта доступна.
+
+Никакого «движения поездов» как факта: это топология алгоритма, не часы, ресурсы, моделирование или доказательство корректности. Для проверки используйте [drakonhub](https://github.com/InExSu/claude-skills/tree/master/drakonhub) и [drakon-4-code](https://github.com/InExSu/claude-skills/tree/master/drakon-4-code). Подробнее о языке: [ДРАКОН](https://drakon.su/), [DrakonHub](https://drakonhub.com/).
+
+## Сборка и проверка
+
+Node 24: `npm ci --ignore-scripts --no-audit --no-fund`, `npm test`, `npx --no-install playwright install chromium`, `npm run test:browser`, `npm run package`. Сборка проверяет точный состав VSIX и записывает SHA256; `npm run verify:vsix` для повторной проверки. Реальный VS Code: `npm run test:desktop` (Linux без дисплея: `xvfb-run -a npm run test:desktop`). CI использует disposable профиль stable и 1.85.0. Runtime не содержит npm-зависимостей, сеть нужна только для установки dev-зависимостей и тестовых браузеров.
+Fixtures DrakonHub из коммита 61e56b0f55f7ceaef191e9541b92fab30a09551d: native/DSL паритет, явный выбор, силуэт, вложенные автоматы и ошибки. Desktop Windows/macOS не проверены.
+
+## Выпуск
+
+Сначала обновите версию в package.json/package-lock.json, документацию и влейте проверенный PR. Отдельный коммит main, добавляющий **только** новый `.github/release-requests/vX.Y.Z.json` с `{"version":"X.Y.Z"}`, запускает проверку и GitHub Release проверенного VSIX. Требуется пользователь InExSu; существующий тег/релиз не перезаписывается. Автопубликация Marketplace не настроена. Релиз не запускается обычным PR.

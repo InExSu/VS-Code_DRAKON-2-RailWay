@@ -1,0 +1,9 @@
+.github/**
+tests/**
+node_modules/**
+scripts/**
+dist/**
+.vscode-test/**
+package-lock.json
+.gitignore
+*.vsix
