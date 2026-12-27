@@ -33,3 +33,16 @@ test('unknown constructs and oversized source are errors, code labels are inert'
  assert.throws(()=>parse('x'.repeat(1000001),'.dsl'),/size/);
  const g=parse('# x\n  <script>alert(1)</script>','.dsl');assert.ok(g.nodes.some(n=>n.label==='<script>alert(1)</script>'));
 });
+
+test('actual hierarchy contract resolves only native insertion labels',async()=>{
+ const {bundle}=require('../src/hierarchy'),file=path.join(__dirname,'fixtures','order.dsl'),g=parse(fixture('order.dsl'),'.dsl');
+ if(!require('node:fs').constants.O_NOFOLLOW)return;
+ const b=await bundle(file,g);assert.deepEqual(Object.keys(b.machines).sort(),['fulfillment','order','payment','stock']);
+ assert.equal(b.machines.order.calls.fulfillment,'fulfillment');assert.equal(b.machines.fulfillment.calls.stock,'stock');assert.equal(b.machines.fulfillment.calls.payment,'payment');assert.deepEqual(b.machines.order.graph.entry,['NEW']);
+ const d=await bundle(path.join(__dirname,'fixtures','order.drakon'),parse(fixture('order.drakon'),'.drakon'));assert.deepEqual(d,b);
+});
+
+test('release gate rejects unauthorized or mixed changes and marketplace',()=>{
+ const {validate,requestPath}=require('../scripts/check-release-request.cjs'),version='0.1.0',base={event:'push',ref:'refs/heads/main',repository:'InExSu/VS-Code_DRAKON-2-RailWay',actor:'InExSu',triggeringActor:'InExSu',before:'a'.repeat(40),sha:'b'.repeat(40),head:'b'.repeat(40),version,diff:'A\t'+requestPath(version)+'\0',request:JSON.stringify({version})};
+ assert.equal(validate(base),version);for(const delta of [{event:'pull_request'},{actor:'someone'},{head:'c'.repeat(40)},{diff:base.diff+'M\tREADME.md\0'},{request:JSON.stringify({version,marketplace:true})}])assert.throws(()=>validate({...base,...delta}));
+});

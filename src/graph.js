@@ -51,7 +51,7 @@ function native(doc){
      if(target(n.one)!==ends[0].id)fail('Transition/outcome must end handler');
      const [tag,...rest]=n.content.split(':'),value=rest.join(':').trim();
      if(tag==='Переход'){if(!modeNames.has(value))fail('Unknown mode '+value);edges.push({from:mode.label,to:value,label:path.filter(x=>x.kind==='guard').map(x=>x.text).join(' · '),steps:path.map(x=>x.text)});}
-     else {station.kind='terminal';station.details.push('Итог: '+value);}
+     else {if(path.length||station.kind==='terminal')fail('Outcome must be a single terminal handler: '+mode.label);station.kind='terminal';station.details.push('Итог: '+value);}
      return;
     }
     if(n.type==='end'||!['action','insertion','question'].includes(n.type))fail('Unsupported mode handler node: '+n.type);
