@@ -1,5 +1,8 @@
 # DRAKON Railway
 
+> [!IMPORTANT]
+> **Проект архивирован.** Самостоятельное расширение DRAKON Railway больше не развивается. Режим «Железная дорога» теперь входит в [VSCode-DRAKON](https://github.com/InExSu/VSCode-DRAKON) ([установить из VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=InExSu.vscode-drakon)). История и релизы Railway сохранены для совместимости.
+
 [![CI](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/actions/workflows/ci.yml)
 ![MIT](https://img.shields.io/badge/license-MIT-green)
 ![Version](https://img.shields.io/badge/version-0.1.3-blue)

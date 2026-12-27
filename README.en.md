@@ -1,5 +1,8 @@
 # DRAKON Railway
 
+> [!IMPORTANT]
+> **This project is archived.** The standalone DRAKON Railway extension is no longer developed. Railway view is now part of [VSCode-DRAKON](https://github.com/InExSu/VSCode-DRAKON) ([install from VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=InExSu.vscode-drakon)). Railway history and releases remain available for compatibility.
+
 ![Version](https://img.shields.io/badge/version-0.1.3-blue)
 
 [Русский](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/blob/main/README.md) · **English**
