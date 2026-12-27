@@ -65,6 +65,12 @@ async function run(){
   const native=vscode.Uri.file(path.join(work,'order.drakon'));await vscode.commands.executeCommand('vscode.openWith',native,viewType);
   await ui.call('find','order · Управление заказом');assert.equal(await ui.call('countEdges'),5);
   console.log('DESKTOP OK native diagram uses same railway routes');
+  const long=path.join(work,'long-route.dsl'),longSource=await fs.readFile(long,'utf8');await vscode.commands.executeCommand('vscode.openWith',vscode.Uri.file(long),viewType);await ui.call('find','Обработка партии заказов');
+  const pairs=await ui.call('edgePairs'),positions=await ui.call('positions');assert.ok(pairs.length>30);
+  await ui.call('press','Змейка');await until(async()=>await ui.call('wrapBands')>1,'wrapped real DSL in desktop');assert.equal(await ui.call('wrapped'),'true');assert.deepEqual(await ui.call('edgePairs'),pairs);
+  await ui.call('press','Выпрямить');await until(async()=>await ui.call('wrapBands')===1,'straight layout');assert.deepEqual(await ui.call('positions'),positions);
+  await ui.call('press','Змейка');await until(async()=>await ui.call('wrapBands')>1,'repeat wrap');await ui.call('press','Выпрямить');await until(async()=>await ui.call('wrapBands')===1,'repeat straighten');assert.deepEqual(await ui.call('edgePairs'),pairs);assert.equal(await fs.readFile(long,'utf8'),longSource);
+  console.log('DESKTOP OK long DSL snake, real preserved rails, two toggles, no writes');
  }finally{ui.dispose();}
 }
 module.exports={run};

@@ -18,6 +18,10 @@ Local railway visualization of DRAKON: control modes and silhouette branches are
 4. Download the [complete DrakonHub hierarchy example](https://github.com/InExSu/claude-skills/tree/61e56b0f55f7ceaef191e9541b92fab30a09551d/drakonhub/examples/hierarchy) with adjacent DSL/native/model files. Open `order.dsl`: NEW → CHECKING → SHIP/REJECT. Select CHECKING, open fulfillment, then stock or payment. The parent button returns to the previous map.
 5. Wheel/± zoom; drag background to pan; fit restores the whole map. Select a station or track (mouse or keyboard) to inspect its original labels, guards and ordered actions.
 
+## Snake / Straighten (0.1.1)
+
+**Змейка** (Snake) wraps a long track into rows based on the actual editor width: first row left to right, next right to left. Short vertical rails join row ends only where a real source transition exists. Graphical arrowheads are omitted in both modes; directions remain in transition details. Resizing recomputes the columns. **Выпрямить** (Straighten) restores the original straight layout. Use ±/wheel zoom and background drag to move downward; Fit shows the entire graph. Conditions, transition directions (in details), child navigation and selected station/track remain available. Branching and cyclic graphs use extra routed tracks around rows; complex routes may cross, not implying additional connections. Select a track for its exact guard/direction. Very narrow editors use one column. No source writes.
+
 ## Semantics and limits
 
 The exact `$ Управляющее состояние` dispatcher uses `= MODE` as stations; tracks derive from actual routes to `Переход: MODE`, and `Итог:` denotes a terminal. An initial mode is not guessed without a model contract. Ordinary algorithms display structural flow: branches, action stops, decision switches, explicit returns and parallel tracks. Loop brackets and joins do not establish execution counts or scheduling.
