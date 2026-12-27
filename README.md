@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/actions/workflows/ci.yml)
 ![MIT](https://img.shields.io/badge/license-MIT-green)
-![Version](https://img.shields.io/badge/version-0.1.2-blue)
+![Version](https://img.shields.io/badge/version-0.1.3-blue)
 
 **Русский** · [English](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/blob/main/README.en.md)
 
-**[Скачать DRAKON Railway 0.1.2 (.vsix)](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases/download/v0.1.2/drakon-2-railway-0.1.2.vsix)** · [Все релизы](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases)
+**[Скачать DRAKON Railway 0.1.3 (.vsix)](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases/download/v0.1.3/drakon-2-railway-0.1.3.vsix)** · [Все релизы](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases)
 
 <img src="https://raw.githubusercontent.com/InExSu/VS-Code_DRAKON-2-RailWay/main/assets/red-dragon-railway-buran-right.png" alt="Красный дракон с геймпадом и Буран над железной дорогой" width="650">
 
@@ -16,7 +16,7 @@
 
 ## Попробовать
 
-1. Скачайте проверенный VSIX со страницы успешного [CI](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/actions/workflows/ci.yml) (artifact, распакуйте ZIP) или скачайте [выпущенный VSIX версии 0.1.2](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases/download/v0.1.2/drakon-2-railway-0.1.2.vsix).
+1. Скачайте проверенный VSIX со страницы успешного [CI](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/actions/workflows/ci.yml) (artifact, распакуйте ZIP) или скачайте [выпущенный VSIX версии 0.1.3](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases/download/v0.1.3/drakon-2-railway-0.1.3.vsix).
 2. В VS Code Extensions → … → Install from VSIX. Подходит Windows, Linux, macOS для обычного просмотра.
 3. Откройте файл `.dsl`, `.drakon` или `.drakon.json`, правой кнопкой по вкладке → Reopen Editor With… → DRAKON Railway. Обычный редактор и DRAKON Preview не заменяются по умолчанию.
 4. Для примера скачайте [полный комплект DrakonHub](https://github.com/InExSu/claude-skills/tree/61e56b0f55f7ceaef191e9541b92fab30a09551d/drakonhub/examples/hierarchy) (соседние DSL, native и JSON-контракты). Откройте `order.dsl`: NEW → CHECKING → SHIP/REJECT. На CHECKING выберите «Открыть fulfillment», затем stock или payment. Кнопка «Родитель» возвращает назад.
@@ -34,7 +34,7 @@
 
 При уведомлении о внешней правке локального UTF-8 файла просмотр читает актуальные байты уже открытого чистого исходника, если ОС поддерживает безопасное чтение без перехода по символическим ссылкам. Несохранённый текстовый буфер всегда имеет приоритет; на остальных платформах обновление следует событию документа VS Code. Ошибки чтения, кодировки и размера отображаются без записи в исходник.
 
-## Оптимизировать / Исходный вид (кандидат 0.1.3)
+## Оптимизировать / Исходный вид (0.1.3)
 
 **Оптимизировать** ищет компактную раскладку с меньшим числом пересечений видимых путей, как в прямом режиме, так и в «Змейке». В диспетчерской показано «Пересечения: до → после». Станции сохраняют ранги и ряды змейки, меняется только порядок станций внутри колонки. Оригинальные связи, условия, действия и направление не изменяются. Учитываются фактические сегменты SVG (кривые аппроксимируются с точностью до 0,25 единицы холста), наложения рельсов, попадание на станции и оценочные границы подписей. Из нескольких вариантов выбирается только строго уменьшающий пересечения без роста наложений; затем учитываются изгибы и длина. Если пересечений нет или улучшение не найдено, карта не меняется. Это ограниченный поиск (до 100 узлов, 120 связей, 24 вариантов), не доказательство глобального оптимума. **Исходный вид** точно возвращает исходную раскладку в текущем режиме. При изменении ширины «Змейки» поиск повторяется. Не удаляет и не объединяет переходы; пересечения не означают развязки.
 

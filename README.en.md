@@ -1,10 +1,10 @@
 # DRAKON Railway
 
-![Version](https://img.shields.io/badge/version-0.1.2-blue)
+![Version](https://img.shields.io/badge/version-0.1.3-blue)
 
 [Русский](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/blob/main/README.md) · **English**
 
-**[Download DRAKON Railway 0.1.2 (.vsix)](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases/download/v0.1.2/drakon-2-railway-0.1.2.vsix)** · [All releases](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases)
+**[Download DRAKON Railway 0.1.3 (.vsix)](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases/download/v0.1.3/drakon-2-railway-0.1.3.vsix)** · [All releases](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases)
 
 <img src="https://raw.githubusercontent.com/InExSu/VS-Code_DRAKON-2-RailWay/main/assets/red-dragon-railway-buran-right.png" alt="Red dragon with a game controller and Buran above a railway" width="650">
 
@@ -14,7 +14,7 @@ Local railway visualization of DRAKON: control modes and silhouette branches are
 
 ## Try it
 
-1. Download the verified VSIX from a successful [CI run](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/actions/workflows/ci.yml) artifact (extract ZIP), or [download the published 0.1.2 VSIX](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases/download/v0.1.2/drakon-2-railway-0.1.2.vsix).
+1. Download the verified VSIX from a successful [CI run](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/actions/workflows/ci.yml) artifact (extract ZIP), or [download the published 0.1.3 VSIX](https://github.com/InExSu/VS-Code_DRAKON-2-RailWay/releases/download/v0.1.3/drakon-2-railway-0.1.3.vsix).
 2. In VS Code open Extensions → … → Install from VSIX. Ordinary maps work on Windows/Linux/macOS in principle.
 3. Open a `.dsl`, `.drakon` or `.drakon.json` file, right-click its tab → Reopen Editor With… → DRAKON Railway. It does not replace the text editor or DRAKON Preview by default.
 4. Download the [complete DrakonHub hierarchy example](https://github.com/InExSu/claude-skills/tree/61e56b0f55f7ceaef191e9541b92fab30a09551d/drakonhub/examples/hierarchy) with adjacent DSL/native/model files. Open `order.dsl`: NEW → CHECKING → SHIP/REJECT. Select CHECKING, open fulfillment, then stock or payment. The parent button returns to the previous map.
@@ -32,7 +32,7 @@ Each transition uses a single visible line in both layouts instead of decorative
 
 When notified of an external edit to a local UTF-8 file, the viewer reads the current bytes of the already-open clean source where the OS supports no-follow reads. An unsaved text buffer always takes precedence; on other platforms updates follow VS Code document events. Read, encoding and size errors are displayed without modifying the source.
 
-## Optimize / Original view (0.1.3 candidate)
+## Optimize / Original view (0.1.3)
 
 **Оптимизировать** (Optimize) searches for a layout with fewer visible track crossings in both straight and Snake modes. The dispatch panel shows the before/after crossing count. Ranks and Snake bands are preserved; only station order within each column is varied. All source transitions, guards, actions and directions remain unchanged. Scoring uses rendered SVG segments (curves approximated within 0.25 canvas units), track overlap, station intrusions and estimated label bounds. A candidate must strictly lower crossings without increasing overlap or obstructions; bends and length break ties. If there are no crossings or no better candidate is found, the map stays unchanged. Bounded search (up to 100 nodes, 120 edges and 24 candidates), not proof of a global optimum. **Исходный вид** (Original view) restores the exact baseline layout for the current mode. Resizing Snake reruns the search. Distinct edges are never removed or merged; crossings are not connections.
 
