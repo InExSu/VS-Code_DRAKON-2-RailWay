@@ -1,0 +1,147 @@
+name: Publish existing VSIX to Marketplace
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/marketplace-requests/*.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: railway-marketplace
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.request.outputs.version }}
+      tag_sha: ${{ steps.request.outputs.tag_sha }}
+      digest: ${{ steps.request.outputs.digest }}
+      size: ${{ steps.request.outputs.size }}
+      file: ${{ steps.request.outputs.file }}
+    steps:
+      - name: Checkout exact Marketplace request
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate explicit owner request
+        id: request
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: node scripts/check-marketplace-request.cjs --request >> "$GITHUB_OUTPUT"
+      - name: Verify GitHub release and download exact asset
+        env:
+          BEFORE: ${{ github.event.before }}
+          VERSION: ${{ steps.request.outputs.version }}
+          FILE: ${{ steps.request.outputs.file }}
+          DIGEST: ${{ steps.request.outputs.digest }}
+          SIZE: ${{ steps.request.outputs.size }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" > "$RUNNER_TEMP/tag.json"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" > "$RUNNER_TEMP/release.json"
+          test "$(node scripts/check-marketplace-request.cjs "$RUNNER_TEMP/tag.json" "$RUNNER_TEMP/release.json")" = "$FILE"
+          mkdir "$RUNNER_TEMP/verified"
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern "$FILE" --pattern "$FILE.sha256" --dir "$RUNNER_TEMP/verified"
+          cd "$RUNNER_TEMP/verified"
+          test "$(find . -type f | wc -l)" -eq 2
+          test "$(stat -c %s "$FILE")" = "$SIZE"
+          test "$(cat "$FILE.sha256")" = "$DIGEST  $FILE"
+          sha256sum -c "$FILE.sha256"
+      - name: Checkout exact tagged source for package verification
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ steps.request.outputs.tag_sha }}
+          path: release-source
+          persist-credentials: false
+      - name: Verify released package contents against tagged source (never rebuild)
+        working-directory: release-source
+        env:
+          VERSION: ${{ steps.request.outputs.version }}
+          FILE: ${{ steps.request.outputs.file }}
+          TAG_SHA: ${{ steps.request.outputs.tag_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TAG_SHA"
+          test "$(node -p 'require("./package.json").version')" = "$VERSION"
+          npm ci --ignore-scripts --no-audit --no-fund
+          mkdir -p dist
+          cp "$RUNNER_TEMP/verified/$FILE" "dist/$FILE"
+          node scripts/verify-vsix.cjs
+      - name: Store only exact verified asset
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: exact-marketplace-vsix
+          path: ${{ runner.temp }}/verified/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: verify
+    if: ${{ success() && github.repository == 'InExSu/VS-Code_DRAKON-2-RailWay' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.actor == 'InExSu' && github.triggering_actor == 'InExSu' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      BEFORE: ${{ github.event.before }}
+      VERSION: ${{ needs.verify.outputs.version }}
+      FILE: ${{ needs.verify.outputs.file }}
+      DIGEST: ${{ needs.verify.outputs.digest }}
+      SIZE: ${{ needs.verify.outputs.size }}
+      TAG_SHA: ${{ needs.verify.outputs.tag_sha }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Download verified VSIX
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: exact-marketplace-vsix
+          path: ${{ runner.temp }}/verified
+      - name: Reverify explicit request and original published GitHub asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node scripts/check-marketplace-request.cjs --request > "$RUNNER_TEMP/request.txt"
+          grep -Fx "version=$VERSION" "$RUNNER_TEMP/request.txt"
+          grep -Fx "tag_sha=$TAG_SHA" "$RUNNER_TEMP/request.txt"
+          grep -Fx "digest=$DIGEST" "$RUNNER_TEMP/request.txt"
+          grep -Fx "size=$SIZE" "$RUNNER_TEMP/request.txt"
+          grep -Fx "file=$FILE" "$RUNNER_TEMP/request.txt"
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" > "$RUNNER_TEMP/tag.json"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" > "$RUNNER_TEMP/release.json"
+          test "$(node scripts/check-marketplace-request.cjs "$RUNNER_TEMP/tag.json" "$RUNNER_TEMP/release.json")" = "$FILE"
+          cd "$RUNNER_TEMP/verified"
+          test "$(find . -type f | wc -l)" -eq 2
+          test "$(stat -c %s "$FILE")" = "$SIZE"
+          test "$(cat "$FILE.sha256")" = "$DIGEST  $FILE"
+          sha256sum -c "$FILE.sha256"
+      - name: Install locked publisher tooling without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Publish exactly the verified VSIX with Trusted Publishing
+        run: |
+          set -euo pipefail
+          test "$(node node_modules/@vscode/vsce/vsce --version)" = '4.1.1'
+          test "$(sha256sum "$RUNNER_TEMP/verified/$FILE" | cut -d' ' -f1)" = "$DIGEST"
+          unset VSCE_PAT
+          node node_modules/@vscode/vsce/vsce publish --oidc --packagePath "$RUNNER_TEMP/verified/$FILE"

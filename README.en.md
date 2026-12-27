@@ -24,6 +24,8 @@ Local railway visualization of DRAKON: control modes and silhouette branches are
 
 **Змейка** (Snake) wraps a long track into rows based on the actual editor width: first row left to right, next right to left. Short vertical rails join row ends only where a real source transition exists. Graphical arrowheads are omitted in both modes; directions remain in transition details. Resizing recomputes the columns. **Выпрямить** (Straighten) restores the original straight layout. Use ±/wheel zoom and background drag to move downward; Fit shows the entire graph. Conditions, transition directions (in details), child navigation and selected station/track remain available. Branching and cyclic graphs use extra routed tracks around rows; complex routes may cross, not implying additional connections. Select a track for its exact guard/direction. Very narrow editors use one column. No source writes.
 
+<img src="https://raw.githubusercontent.com/InExSu/VS-Code_DRAKON-2-RailWay/main/assets/railway-single-0.1.2.png" alt="DRAKON Railway snake layout using single track lines" width="900">
+
 ## Single track lines (0.1.2)
 
 Each transition uses a single visible line in both layouts instead of decorative double rails. The wide transparent hit area and selection highlight are retained. Distinct transitions sharing endpoints are not merged: guards, direction, details and keyboard selection remain independent. No arrowheads.
@@ -47,4 +49,13 @@ Native and DSL fixtures pinned to claude-skills 61e56b0f55f7ceaef191e9541b92fab3
 
 ## Release
 
-Bump package.json/package-lock.json versions, update docs, and merge a verified ordinary PR. A separate main commit adding **only** `.github/release-requests/vX.Y.Z.json` containing `{"version":"X.Y.Z"}` requests GitHub Release of the checked VSIX. Owner InExSu only; no existing tag/release overwrite. Marketplace publishing is not configured. Ordinary PRs never publish releases.
+Bump package.json/package-lock.json versions, update docs, and merge a verified ordinary PR. A separate main commit adding **only** `.github/release-requests/vX.Y.Z.json` containing `{"version":"X.Y.Z"}` requests GitHub Release of the checked VSIX. Owner InExSu only; no existing tag/release overwrite. Ordinary PRs never publish releases; Marketplace publishing is requested separately.
+
+
+### Publish an existing released VSIX to Visual Studio Marketplace
+
+Create a Trusted Publishing policy in publisher **InExSu** following the [official VS Code instructions](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#publish-with-github-actions-and-trusted-publishing): Repository owner — `InExSu`, Repository — `VS-Code_DRAKON-2-RailWay`, Workflow — `marketplace.yml`, Environment — empty.
+
+Only after a successful GitHub Release and explicit owner approval, create a separate main commit adding **only** `.github/marketplace-requests/vX.Y.Z.json` with `version`, `tagSha` (40 hex), `digest` (SHA-256 without prefix), and `size` (number of bytes of the original GitHub Release VSIX). All four fields are required and the version must match package.json. The workflow verifies owner, exact tag, published non-draft release, asset names/sizes/digests/checksum, downloads that exact VSIX, and verifies contents against tagged source. A separate OIDC job publishes **those same bytes** using pinned vsce 4.1.1; no rebuild or PAT. Ordinary PRs, updates and GitHub Releases never invoke Marketplace publishing.
+
+For a failed Marketplace job, correct the cause and use Re-run failed jobs on the same run as the owner. If the version already exists, verify the published listing; do not overwrite the tag or GitHub Release. The [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=InExSu.drakon-2-railway) is available after publication.
