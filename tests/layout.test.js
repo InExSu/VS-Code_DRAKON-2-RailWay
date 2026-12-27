@@ -29,3 +29,22 @@ test('one-column narrow wrap and repeated toggles are deterministic',()=>{
  const g=graph('long-route'),a=layout(g,220,true),b=layout(g,220,false),c=layout(g,220,true);
  assert.equal(a.columns,1);assert.ok(a.bands>1);assert.equal(b.bands,1);assert.deepEqual(a,c);
 });
+
+test('first three row-end rails alternate right, left, right on four-row snake',()=>{
+ const g=graph('long-route'),l=layout(g,970,true),cross=[];
+ for(const [i,e] of g.edges.entries()){
+  const a=l.positions.get(e.from),b=l.positions.get(e.to);
+  if(b.band===a.band+1&&b.rank===a.rank+1)cross.push({a,b,e,r:route(a,b,i,l,true)});
+ }
+ assert.ok(cross.length>=3);
+ const first=cross.sort((x,y)=>x.a.band-y.a.band).slice(0,3);
+ assert.deepEqual(first.map(({a,b})=>[a.band,b.band,a.dir]),[[0,1,1],[1,2,-1],[2,3,1]]);
+ for(const {a,b,r,e} of first){
+  assert.equal(a.x,b.x);assert.ok(b.y>a.y);assert.ok(g.edges.some(x=>x===e));
+  const m=/^M([\d.]+) ([\d.]+) H([\d.]+) V([\d.]+) H([\d.]+)$/.exec(r.d);assert.ok(m,r.d);
+  const [sx,ay,gx,by,ex]=m.slice(1).map(Number);
+  assert.equal(ay,a.y+H/2);assert.equal(by,b.y+H/2);
+  if(a.dir===1){assert.equal(sx,a.x+W);assert.equal(ex,b.x+W+9);assert.ok(gx>l.right);}
+  else{assert.equal(sx,a.x);assert.equal(ex,b.x-9);assert.ok(gx<b.x);}
+ }
+});
